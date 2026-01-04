@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة مقاسات متجر لامير</title>
+    <style>
+        :root {
+            --primary-color: #4a5d4d; /* لون أخضر هادئ يناسب متجر عبايات */
+            --accent-color: #d4af37;  /* لون ذهبي خفيف */
+            --bg-color: #fcfaf7;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: #fff; padding: 30px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.05); width: 100%; max-width: 400px; border: 1px solid #eee; }
+        .logo { font-size: 28px; font-weight: bold; color: var(--primary-color); margin-bottom: 5px; letter-spacing: 2px; text-align: center; }
+        .sub-logo { font-size: 14px; color: #888; margin-bottom: 25px; text-align: center; display: block; }
+        .input-group { margin-bottom: 15px; text-align: right; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; color: #444; }
+        input, select { width: 100%; padding: 12px; border: 1.5px solid #eee; border-radius: 10px; box-sizing: border-box; font-size: 16px; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--primary-color); }
+        button { width: 100%; padding: 14px; background-color: var(--primary-color); color: white; border: none; border-radius: 10px; font-size: 17px; cursor: pointer; transition: 0.3s; margin-top: 10px; font-weight: bold; }
+        button:hover { background-color: #38473a; }
+        #result { margin-top: 20px; padding: 15px; border-radius: 10px; display: none; text-align: center; }
+        .success { background-color: #f0f4f0; border: 1px solid #d1dbd1; color: var(--primary-color); }
+        .error { background-color: #fff5f5; border: 1px solid #feb2b2; color: #c53030; }
+        .highlight { font-size: 22px; font-weight: bold; display: block; margin: 5px 0; color: var(--accent-color); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo">L'AMIR</div>
+    <span class="sub-logo">دليل مقاسات متجر لامير</span>
+    
+    <div class="input-group">
+        <label>نوع العباية</label>
+        <select id="abayaType">
+            <option value="shoulder">عباية كتف</option>
+            <option value="head">عباية رأس</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <label>الطول (سم)</label>
+        <input type="number" id="userHeight" placeholder="مثال: 160">
+    </div>
+
+    <div class="input-group">
+        <label>الوزن (كجم)</label>
+        <input type="number" id="userWeight" placeholder="مثال: 70">
+    </div>
+
+    <button onclick="calculateSize()">استخراج المقاس المناسب</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    function calculateSize() {
+        const type = document.getElementById('abayaType').value;
+        const h = parseFloat(document.getElementById('userHeight').value);
+        const w = parseFloat(document.getElementById('userWeight').value);
+        const resultDiv = document.getElementById('result');
+
+        // 1. التنبيه في حال إدخال بيانات غلط (فارغة أو غير منطقية)
+        if (!h || !w || h < 100 || h > 210 || w < 30 || w > 200) {
+            showResult("نعتذر، يرجى إدخال قيم صحيحة للطول والوزن.", "error");
+            return;
+        }
+
+        let size = "";
+        let isAvailable = true;
+
+        if (type === "shoulder") {
+            // حساب مقاس الكتف (الطول بالبوصة التقريبي للعباية)
+            // المعادلة المتعارف عليها: (الطول بالسم - 25) / 2.54
+            let inchSize = Math.round((h - 26) / 2.54);
+            
+            // التحقق من التوفر في جدولك (52-60)
+            if (inchSize < 51) isAvailable = false;
+            else if (inchSize <= 53) size = "S-52";
+            else if (inchSize <= 55) size = "M-54";
+            else if (inchSize <= 57) size = "L-56";
+            else if (inchSize <= 59) size = "XL-58";
+            else if (inchSize <= 61) size = "XXL-60";
+            else isAvailable = false;
+
+            // موازنة المقاس مع الوزن (عرض الصدر)
+            if (isAvailable && w > 90 && size !== "XXL-60") {
+                size += " (نوصي بمقاس أوسع للراحة)";
+            }
+
+        } else {
+            // حساب مقاس الرأس (من 62 إلى 70)
+            let inchSize = Math.round((h + 10) / 2.54);
+
+            if (inchSize < 61) isAvailable = false;
+            else if (inchSize <= 63) size = "S-62";
+            else if (inchSize <= 65) size = "M-64";
+            else if (inchSize <= 67) size = "L-66";
+            else if (inchSize <= 69) size = "XL-68";
+            else if (inchSize <= 71) size = "XXL-70";
+            else isAvailable = false;
+        }
+
+        // 2. التنبيه في حال المقاس غير متوفر
+        if (!isAvailable) {
+            showResult("نعتذر منكِ، المقاس المناسب لقياساتك غير متوفر حالياً في متجر لامير.", "error");
+        } else {
+            showResult(`المقاس المثالي لكِ في لامير هو: <span class="highlight">${size}</span>`, "success");
+        }
+    }
+
+    function showResult(message, type) {
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = "block";
+        resultDiv.className = type;
+        resultDiv.innerHTML = message;
+    }
+</script>
+
+</body>
+</html>
